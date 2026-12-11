@@ -1,0 +1,178 @@
+# Ross Wrapped
+
+A standalone, mobile-first five-story experience for an undergraduate business
+newsletter. Built with HTML, CSS, and vanilla JavaScript.
+
+No build step, packages, sign-in, analytics, tracking, backend, or external
+libraries. The statistics are humorous editorial content—not viewer data.
+
+## Files
+
+index.html
+styles.css
+script.js
+README.md
+assets/
+  bizbeat-message.mp4       optional; supplied by me
+  bizbeat-captions.vtt      optional; supplied by me
+
+The assets folder is only necessary when adding media. Do not create empty
+placeholder video or caption files.
+
+## Quick start
+
+1. Save index.html, styles.css, script.js, and README.md in one folder.
+2. Open index.html in a browser for a quick preview.
+3. Publish the same files to GitHub Pages using the steps below.
+
+For more reliable video/caption testing, use a local HTTP server. If Python is
+installed, run this command from the folder containing index.html:
+
+    python3 -m http.server 8000
+
+Then open http://localhost:8000/ (on Windows, `py -m http.server 8000` is another
+option). This serves the existing files; it does not build anything.
+
+## Editing
+
+The clearly labeled `SLIDES` configuration array near the top of script.js
+contains all five slides' copy, durations, and media paths.
+
+- Edit eyebrow, headline, statistic, body, and callout fields directly.
+- Durations are in seconds: 7, 7, 7, and 10 by default.
+- Keep the final video slide's duration set to `null`.
+- Edit the events array to change the five event names.
+- Keep the five slide types in their current order for this MVP.
+- Shared interface labels are in the control functions and index.html.
+- Colors, typography, and decorative shapes are in styles.css.
+
+Copy is rendered as text, not interpreted as HTML.
+
+## Adding the BizBeat video
+
+Place your video at:
+
+    assets/bizbeat-message.mp4
+
+The final slide's default configuration is:
+
+    video: "./assets/bizbeat-message.mp4"
+
+Use a reasonably small, browser-compatible MP4—H.264 video with AAC audio is a
+practical choice. Compress large source footage before uploading. A shorter,
+lower-resolution clip loads more reliably on phones.
+
+The video is only created and loaded on slide 5. It attempts muted inline
+autoplay, includes native controls, and offers a “Turn sound on” button.
+
+If autoplay is blocked, a visible play button appears. If the file is absent,
+empty, unsupported, or fails to load, a styled “coming soon” fallback appears.
+Replay remains available.
+
+The final slide never automatically advances, loops, or restarts. Video
+playback can also be controlled using the player’s pause/play button.
+
+## Captions: required for meaningful audio
+
+If the video contains speech or meaningful audio, supply accurate,
+synchronized captions before publication. Captions have not been fabricated
+or included in this project.
+
+1. Create or obtain a real WebVTT caption file for the actual recording.
+2. Place it at assets/bizbeat-captions.vtt.
+3. Change the final slide configuration from:
+
+       captions: ""
+
+   to:
+
+       captions: "./assets/bizbeat-captions.vtt"
+
+4. Adjust captionLanguage and captionLabel if needed.
+5. Verify caption accuracy, timing, and the native caption selector in a browser.
+
+The caption path is intentionally empty by default.
+
+## Controls and timing
+
+- Tap the left/right noninteractive story content to move backward/forward.
+- Swipe horizontally on touch devices.
+- Use the visible previous/next buttons or left/right arrow keys.
+- Keyboard shortcuts do not intercept focused buttons, media, or editable fields.
+- Pause/Play controls automatic advancement on slides 1–4.
+- Holding touch content, hovering noninteractive content with a suitable
+  pointer, or hiding the browser tab temporarily pauses playback.
+- Temporary pause conditions never clear a manual pause.
+- Vertical scrolling and interactive controls are not covered by navigation
+  overlays.
+- A single requestAnimationFrame clock drives progress and advancement.
+- Navigation resets the newly selected slide's elapsed time.
+- The final progress segment is fully highlighted and outlined, not timed.
+- Replay returns to slide 1.
+
+Hover pause intentionally applies to noninteractive story content. Move the
+pointer to the header, footer, or outside the panel to resume automatic timing.
+
+## Reduced motion and accessibility
+
+When reduced motion is requested, entrance animations are removed and
+automatic playback starts paused. Users can explicitly select Play.
+
+The experience includes semantic buttons, visible focus indicators, minimum
+44-pixel control targets, a polite slide-change announcement, decorative
+elements hidden from assistive technology, and no inactive slide DOM.
+
+Typical phone screens should show complete slides. On smaller or shorter
+screens, the story content scrolls vertically instead of being clipped.
+
+This implementation aims for WCAG 2.1 AA, but compliance has not been verified.
+Test with keyboard navigation, screen readers, zoom, and your actual video.
+
+## Publish with GitHub Pages
+
+1. Upload index.html, styles.css, script.js, README.md, and any assets to the
+   repository root, preserving folder structure.
+2. Open the repository’s Settings → Pages.
+3. Under Build and deployment, choose “Deploy from a branch.”
+4. Select the branch containing the files and the “/ (root)” folder, then Save.
+5. Wait for deployment and open the published URL shown in Pages settings.
+6. If publishing options are unavailable, check the repository/account’s Pages
+   availability and permissions.
+
+All site and media paths are relative, so the site can be hosted at a project
+URL such as https://USERNAME.github.io/REPOSITORY/.
+
+File names are case-sensitive on GitHub Pages. If a video does not appear,
+check its exact name, path, upload status, and browser compatibility.
+
+## Validation status
+
+The files were provided as complete source code, but were not executed or
+previewed in a browser during this handoff. The following checks still require
+manual verification:
+
+- Navigate through all five slides with buttons, taps, arrows, and swipes.
+- Confirm swipes do not also cause a second tap navigation.
+- Confirm 7/7/7/10-second timing and matching progress fills.
+- Manually pause, hover and leave, and confirm manual pause remains in effect.
+- Hide and restore the tab; verify progress and video pause appropriately.
+- Cancel a touch gesture or scroll vertically; confirm playback is not stuck.
+- Test reduced-motion mode: playback initially paused, Play still works.
+- Check narrow mobile, short-screen, and centered desktop layouts.
+- Test keyboard focus, zoom, and screen-reader slide announcements.
+- With no video uploaded, verify the coming-soon fallback and Replay button.
+- With a real video, verify muted autoplay or its visible play fallback,
+  native controls, sound toggle, accurate captions, and pause on departure.
+- Confirm the final slide does not automatically restart.
+- Open the deployed repository-subdirectory URL and check relative assets.
+- Check the browser console for unexpected errors. An absent optional MP4
+  may produce an expected network 404 while the UI shows its fallback.
+
+## Pre-publication checklist
+
+- [ ] Review copy and humorous-statistics disclaimer.
+- [ ] Confirm all four root files are uploaded.
+- [ ] Add a compressed video, or intentionally retain the coming-soon fallback.
+- [ ] Supply and verify accurate captions if the video has meaningful audio.
+- [ ] Test phone layout, navigation, pause, reduced motion, and replay.
+- [ ] Check the published GitHub Pages URL and browser console.
