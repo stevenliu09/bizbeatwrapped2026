@@ -220,7 +220,6 @@ video:focus-visible {
   display: block;
   font-size: clamp(74px, 23vw, 108px);
   font-weight: 950;
-  letter-spacing: -.075em;
   line-height: .98;
   white-space: nowrap;
 }
