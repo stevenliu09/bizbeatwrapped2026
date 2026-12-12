@@ -9,6 +9,13 @@
  * Add an accurate caption file before configuring the captions path.
  */
 const SLIDES = [
+    {
+    type: "intro",
+    headline: "BizBeat 2026 Wrapped",
+    body: "Your Ross year in review!",
+    disclaimer: "Just for fun — not your actual spending or activity.",
+    duration: 4
+  },
   {
     type: "meetings",
     headline: "Meetings that could have been a text",
