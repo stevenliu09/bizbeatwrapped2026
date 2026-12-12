@@ -1,43 +1,41 @@
 "use strict";
 
 /*
- * EDIT HERE: All slide copy, durations (seconds), and media paths.
- * Keep the five types in this order.
- * duration: null means untimed; the final slide never auto-advances.
- * Supply accurate captions, then set captions to their relative file path.
+ * EDIT HERE: slide copy, durations in seconds, and media paths.
+ *
+ * Faster autoplay: 4 / 4 / 4 / 6 seconds.
+ * Subheaders have been removed.
+ * The final slide is untimed and never automatically restarts.
+ * Add an accurate caption file before configuring the captions path.
  */
 const SLIDES = [
   {
     type: "meetings",
-    eyebrow: "YOUR YEAR, IN MEETINGS",
     headline: "Meetings that could have been a text",
     statistic: "8,583",
     statisticLabel: "minutes",
-    body: "You spent 8,583 minutes in meetings that realistically should have been texts!",
+    body: "You spent 8,583 minutes in meetings that realistically...should have been texts!",
     disclaimer: "Just for fun — not your actual spending or activity.",
-    duration: 7
+    duration: 4
   },
   {
     type: "starbucks",
-    eyebrow: "YOUR CAFFEINE ERA",
     headline: "Ross Starbucks had your loyalty.",
     statistic: "$2,881",
     body: "This year, you spent $2,881 at the Ross Starbucks!",
     callout: "You’re in the top 0.3% of Ross Starbucks fans!",
-    duration: 7
+    duration: 4
   },
   {
     type: "ris",
-    eyebrow: "REMOTE WORK, PERFECTED",
     headline: "Your RIS team went virtual.",
     statistic: "8 times",
     body: "Your RIS team moved the meetings from in-person to virtual 8 times this semester!",
     punchline: "That’s… all your meetings. At least your team was very productive (probably)!",
-    duration: 7
+    duration: 4
   },
   {
     type: "events",
-    eyebrow: "YOU HAD TO BE THERE",
     headline: "Your favorite events at Ross",
     body: "You showed up, even when you just found out about the event. We applaud that!",
     events: [
@@ -47,11 +45,10 @@ const SLIDES = [
       "Wellness Therapy Dogs",
       "Parent’s Weekend"
     ],
-    duration: 10
+    duration: 6
   },
   {
     type: "video",
-    eyebrow: "ONE LAST THING…",
     headline: "Your top artist has a message for you!",
     body: "A special message from BizBeat.",
     video: "./assets/bizbeat-message.mp4",
@@ -69,9 +66,9 @@ const SLIDES = [
   }
 ];
 
-const player = document.getElementById("player");
 const content = document.getElementById("story-content");
 const progress = document.getElementById("progress");
+const counter = document.getElementById("slide-counter");
 const previousButton = document.getElementById("previous");
 const nextButton = document.getElementById("next");
 const pauseButton = document.getElementById("pause");
@@ -128,26 +125,27 @@ function paused() {
   return state.manualPaused || temporarilyPaused();
 }
 
-/*
- * One clock drives both elapsed time and progress.
- * Before any pause-state change, account for the time up to that change.
- * There are no separate advancement timeouts or CSS progress animations.
- */
+/* One clock drives both progress and automatic navigation. */
 function accountTime(now = performance.now()) {
   const delta = Math.max(0, now - state.lastTime);
+
   if (!paused() && currentSlide().duration !== null) {
     state.elapsed += delta;
   }
+
   state.lastTime = now;
 }
 
 function drawProgress() {
   SLIDES.forEach((slide, index) => {
     const segment = progress.children[index];
-    const fill = segment.firstElementChild;
     const active = index === state.index;
+
     segment.classList.toggle("is-active", active);
-    segment.classList.toggle("is-untimed", active && slide.duration === null);
+    segment.classList.toggle(
+      "is-untimed",
+      active && slide.duration === null
+    );
 
     if (active) {
       segment.setAttribute("aria-current", "step");
@@ -156,12 +154,14 @@ function drawProgress() {
     }
 
     let amount = index < state.index ? 1 : 0;
+
     if (active) {
       amount = slide.duration === null
         ? 1
         : Math.min(1, state.elapsed / (slide.duration * 1000));
     }
-    fill.style.transform = `scaleX(${amount})`;
+
+    segment.firstElementChild.style.transform = `scaleX(${amount})`;
   });
 }
 
@@ -170,11 +170,13 @@ function tick(now) {
   accountTime(now);
 
   const duration = currentSlide().duration;
+
   if (duration !== null && state.elapsed >= duration * 1000) {
     goTo(state.index + 1);
   }
 
   drawProgress();
+
   if (!document.hidden) {
     state.frame = requestAnimationFrame(tick);
   }
@@ -191,32 +193,37 @@ function syncControls() {
   previousButton.disabled = state.index === 0;
   nextButton.disabled = state.index === SLIDES.length - 1;
 
-  const isVideo = currentSlide().type === "video";
-  pauseButton.disabled = isVideo && state.videoMissing;
-
-  if (isVideo) {
-    const playing = state.video && !state.video.paused && !state.video.ended;
+  if (currentSlide().type === "video") {
+    const playing =
+      state.video && !state.video.paused && !state.video.ended;
     const intentToPlay = playing || state.videoWanted;
+
+    pauseButton.disabled = state.videoMissing;
     pauseLabel.textContent = state.videoMissing
       ? "No video"
       : intentToPlay ? "Pause video" : "Play video";
     pauseIcon.textContent = intentToPlay ? "Ⅱ" : "▶";
+
     pauseButton.setAttribute(
       "aria-label",
       state.videoMissing
         ? "Video unavailable"
         : intentToPlay ? "Pause video" : "Play video"
     );
+
     hint.textContent = "Final story · Replay whenever you’re ready";
   } else {
+    pauseButton.disabled = false;
     pauseLabel.textContent = state.manualPaused ? "Play" : "Pause";
     pauseIcon.textContent = state.manualPaused ? "▶" : "Ⅱ";
+
     pauseButton.setAttribute(
       "aria-label",
       state.manualPaused
         ? "Start automatic advancement"
         : "Pause automatic advancement"
     );
+
     hint.textContent = state.manualPaused
       ? "Auto-advance paused · Tap sides or use ← →"
       : temporarilyPaused()
@@ -225,9 +232,10 @@ function syncControls() {
   }
 }
 
-/* Temporary pause conditions never change the user's manual pause choice. */
+/* Temporary conditions do not overwrite the user's manual pause choice. */
 function setTemporaryPause(key, value) {
   if (state[key] === value) return;
+
   accountTime();
   const wasPaused = paused();
   state[key] = value;
@@ -240,15 +248,19 @@ function setTemporaryPause(key, value) {
       requestVideoPlay();
     }
   }
+
   syncControls();
 }
 
 function togglePlayback() {
   accountTime();
 
-  if (currentSlide().type === "video" && state.video && !state.videoMissing) {
-    const shouldPause =
-      !state.video.paused || state.videoWanted;
+  if (
+    currentSlide().type === "video" &&
+    state.video &&
+    !state.videoMissing
+  ) {
+    const shouldPause = !state.video.paused || state.videoWanted;
 
     state.manualPaused = shouldPause;
     state.videoWanted = !shouldPause;
@@ -266,15 +278,23 @@ function togglePlayback() {
   syncControls();
 }
 
-/* Decorative markup is static, contains no configurable/user HTML. */
+/* Only fixed decorative markup uses innerHTML. Slide copy uses textContent. */
 function makeArt(type) {
-  const art = element("div", `art ${type === "meetings" ? "chat" : type === "starbucks" ? "coffee" : "meeting"}-art`);
+  const className = type === "meetings"
+    ? "chat-art"
+    : type === "starbucks" ? "coffee-art" : "meeting-art";
+
+  const art = element("div", `art ${className}`);
   art.setAttribute("aria-hidden", "true");
 
   if (type === "meetings") {
     art.innerHTML = `
-      <div class="chat-bubble"><span></span><span></span><span></span></div>
-      <div class="chat-bubble secondary"><span></span><span></span><span></span></div>
+      <div class="chat-bubble">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="chat-bubble secondary">
+        <span></span><span></span><span></span>
+      </div>
     `;
   } else if (type === "starbucks") {
     art.innerHTML = `
@@ -283,16 +303,20 @@ function makeArt(type) {
       <div class="coffee-lid"></div>
     `;
   } else {
-    const people = `<div class="meeting-grid">
-      <span class="meeting-person"></span>
-      <span class="meeting-person"></span>
-      <span class="meeting-person"></span>
-    </div>`;
+    const people = `
+      <div class="meeting-grid">
+        <span class="meeting-person"></span>
+        <span class="meeting-person"></span>
+        <span class="meeting-person"></span>
+      </div>
+    `;
+
     art.innerHTML = `
       <div class="meeting-window">${people}</div>
       <div class="meeting-window front">${people}</div>
     `;
   }
+
   return art;
 }
 
@@ -306,7 +330,7 @@ function teardownVideo() {
     state.video.pause();
     state.video.removeAttribute("src");
     state.video.querySelectorAll("track").forEach(track => track.remove());
-    state.video.load(); // Releases the previous media resource.
+    state.video.load();
   }
 
   state.video = null;
@@ -316,15 +340,20 @@ function teardownVideo() {
 }
 
 function goTo(index) {
-  if (index < 0 || index >= SLIDES.length || index === state.index) return;
+  if (
+    index < 0 ||
+    index >= SLIDES.length ||
+    index === state.index
+  ) return;
+
   renderSlide(index);
 }
 
 function renderSlide(index) {
-  const activeElement = document.activeElement;
-  const focusWasInContent = content.contains(activeElement);
+  const focusWasInContent = content.contains(document.activeElement);
 
   teardownVideo();
+
   state.index = index;
   state.elapsed = 0;
   state.lastTime = performance.now();
@@ -336,7 +365,6 @@ function renderSlide(index) {
   const article = element("article", `slide slide-${slide.type}`);
   article.setAttribute("aria-labelledby", "slide-title");
 
-  article.append(element("p", "eyebrow", slide.eyebrow));
   const title = element("h1", "headline", slide.headline);
   title.id = "slide-title";
   article.append(title);
@@ -346,9 +374,11 @@ function renderSlide(index) {
 
     const hero = element("div", "hero-block");
     hero.append(element("span", "hero-stat", slide.statistic));
+
     if (slide.statisticLabel) {
       hero.append(element("span", "stat-label", slide.statisticLabel));
     }
+
     article.append(hero);
   }
 
@@ -357,15 +387,18 @@ function renderSlide(index) {
   if (slide.disclaimer) {
     article.append(element("p", "disclaimer", slide.disclaimer));
   }
+
   if (slide.callout) {
     article.append(element("p", "callout", slide.callout));
   }
+
   if (slide.punchline) {
     article.append(element("p", "punchline", slide.punchline));
   }
 
   if (slide.events) {
     const list = element("ol", "event-list");
+
     slide.events.forEach((name, position) => {
       const row = element("li", "event-row");
       const number = element(
@@ -373,10 +406,12 @@ function renderSlide(index) {
         "event-number",
         String(position + 1).padStart(2, "0")
       );
+
       number.setAttribute("aria-hidden", "true");
       row.append(number, element("span", "event-name", name));
       list.append(row);
     });
+
     article.append(list);
   }
 
@@ -387,12 +422,15 @@ function renderSlide(index) {
     createVideoSlide(article, slide);
   }
 
+  counter.textContent =
+    `${String(index + 1).padStart(2, "0")} / ${String(SLIDES.length).padStart(2, "0")}`;
+
   drawProgress();
   syncControls();
+
   announcer.textContent =
     `Slide ${index + 1} of ${SLIDES.length}: ${slide.headline}`;
 
-  // If a removed content button had focus (e.g. Replay), restore a useful target.
   if (focusWasInContent) {
     pauseButton.focus({ preventScroll: true });
   }
@@ -401,6 +439,7 @@ function renderSlide(index) {
 function createVideoSlide(article, slide) {
   const frame = element("div", "video-frame");
   const video = document.createElement("video");
+
   video.controls = true;
   video.muted = true;
   video.defaultMuted = true;
@@ -411,11 +450,13 @@ function createVideoSlide(article, slide) {
 
   if (slide.captions) {
     const track = document.createElement("track");
+
     track.kind = "captions";
     track.src = slide.captions;
     track.srclang = slide.captionLanguage;
     track.label = slide.captionLabel;
     track.default = true;
+
     video.append(track);
   }
 
@@ -424,6 +465,7 @@ function createVideoSlide(article, slide) {
 
   const fallback = element("div", "video-fallback");
   fallback.hidden = true;
+
   const symbol = element("span", "fallback-symbol", "B");
   symbol.setAttribute("aria-hidden", "true");
   fallback.append(symbol, element("p", "", slide.fallbackText));
@@ -435,11 +477,19 @@ function createVideoSlide(article, slide) {
   frame.append(video, status, fallback, play);
 
   const actions = element("div", "video-actions");
-  const sound = element("button", "action-button sound-button", slide.soundOnText);
+  const sound = element(
+    "button",
+    "action-button sound-button",
+    slide.soundOnText
+  );
   sound.type = "button";
   actions.append(sound);
 
-  const replay = element("button", "action-button replay-button", slide.replayText);
+  const replay = element(
+    "button",
+    "action-button replay-button",
+    slide.replayText
+  );
   replay.type = "button";
 
   article.append(frame, actions, replay);
@@ -447,39 +497,58 @@ function createVideoSlide(article, slide) {
   state.video = video;
   state.videoUI = { status, fallback, play, sound };
   state.videoEvents = new AbortController();
+
   const signal = state.videoEvents.signal;
   const videoOn = (target, event, handler) =>
     target.addEventListener(event, handler, { signal });
 
   videoOn(video, "loadeddata", () => {
-    if (state.video === video && !state.videoMissing) status.hidden = true;
+    if (state.video === video && !state.videoMissing) {
+      status.hidden = true;
+    }
   });
 
   videoOn(video, "error", () => showVideoFallback(video));
 
   videoOn(video, "play", () => {
     if (state.video !== video) return;
-    if (paused()) {
-      video.pause();
-      return;
+
+    /*
+     * A native Play action is an explicit user request.
+     * Temporary conditions still apply, but manual pause can be cleared.
+     */
+    if (state.manualPaused && !state.videoWanted) {
+      state.manualPaused = false;
     }
+
     state.videoWanted = true;
-    play.hidden = true;
+
+    if (temporarilyPaused()) {
+      video.pause();
+    } else {
+      play.hidden = true;
+    }
+
     syncControls();
   });
 
   videoOn(video, "pause", () => {
     if (state.video !== video) return;
-    // Native-control pauses are respected, but a temporary pause keeps intent.
-    if (!paused()) state.videoWanted = false;
+
+    // Preserve playback intent only during temporary/manual player pauses.
+    if (!paused()) {
+      state.videoWanted = false;
+    }
+
     syncControls();
   });
 
   videoOn(video, "ended", () => {
     if (state.video !== video) return;
+
     state.videoWanted = false;
     syncControls();
-    // Intentionally no advancement, looping, or automatic restart.
+    // No advancement, looping, or automatic restart.
   });
 
   videoOn(video, "volumechange", () => {
@@ -492,26 +561,36 @@ function createVideoSlide(article, slide) {
     accountTime();
     state.manualPaused = false;
     state.videoWanted = true;
-    if (!temporarilyPaused()) requestVideoPlay();
+
+    if (!temporarilyPaused()) {
+      requestVideoPlay();
+    }
+
     syncControls();
   });
 
   videoOn(sound, "click", () => {
     const turnOn = video.muted || video.volume === 0;
     video.muted = !turnOn;
-    if (turnOn && video.volume === 0) video.volume = 1;
+
+    if (turnOn && video.volume === 0) {
+      video.volume = 1;
+    }
 
     if (turnOn) {
       accountTime();
       state.manualPaused = false;
       state.videoWanted = true;
-      if (!temporarilyPaused()) requestVideoPlay();
+
+      if (!temporarilyPaused()) {
+        requestVideoPlay();
+      }
     }
+
     syncControls();
   });
 
   videoOn(replay, "click", () => {
-    // Reduced-motion users remain paused until they explicitly choose Play.
     state.manualPaused = reducedMotion.matches;
     goTo(0);
   });
@@ -521,33 +600,35 @@ function createVideoSlide(article, slide) {
     return;
   }
 
-  // No video element or media request exists on slides 1–4.
+  // Media is created and requested only while slide 5 is active.
   video.src = slide.video;
   video.load();
   state.videoWanted = !state.manualPaused;
 
   if (!paused()) {
-    requestVideoPlay(); // Initial attempt is muted and inline.
+    requestVideoPlay();
   }
 }
 
 function showVideoFallback(video) {
   if (state.video !== video) return;
+
   state.videoMissing = true;
   state.videoWanted = false;
   video.pause();
   video.hidden = true;
 
-  const ui = state.videoUI;
-  ui.status.hidden = true;
-  ui.play.hidden = true;
-  ui.fallback.hidden = false;
-  ui.sound.disabled = true;
+  state.videoUI.status.hidden = true;
+  state.videoUI.play.hidden = true;
+  state.videoUI.fallback.hidden = false;
+  state.videoUI.sound.disabled = true;
+
   syncControls();
 }
 
 function requestVideoPlay() {
   const video = state.video;
+
   if (!video || state.videoMissing || paused()) return;
 
   state.videoWanted = true;
@@ -555,30 +636,46 @@ function requestVideoPlay() {
 
   if (result && typeof result.catch === "function") {
     result.catch(() => {
-      // Ignore promises belonging to media we have already left or paused.
-      if (state.video !== video || state.videoMissing || paused()) return;
+      if (
+        state.video !== video ||
+        state.videoMissing ||
+        paused()
+      ) return;
+
       state.videoWanted = false;
       state.videoUI.status.hidden = true;
       state.videoUI.play.hidden = false;
       syncControls();
     });
   }
+
   syncControls();
 }
 
 const interactiveSelector = [
-  "button", "a", "video", "audio", "input", "textarea", "select",
-  "summary", "[contenteditable]:not([contenteditable='false'])",
-  "[role='button']", "[role='slider']", "[role='textbox']"
+  "button",
+  "a",
+  "video",
+  "audio",
+  "input",
+  "textarea",
+  "select",
+  "summary",
+  "[contenteditable]:not([contenteditable='false'])",
+  "[role='button']",
+  "[role='slider']",
+  "[role='textbox']"
 ].join(",");
 
 function isInteractive(target) {
-  return target instanceof Element && Boolean(target.closest(interactiveSelector));
+  return target instanceof Element &&
+    Boolean(target.closest(interactiveSelector));
 }
 
 function navigateAt(clientX) {
   const bounds = content.getBoundingClientRect();
-  goTo(state.index + (clientX < bounds.left + bounds.width / 2 ? -1 : 1));
+  const direction = clientX < bounds.left + bounds.width / 2 ? -1 : 1;
+  goTo(state.index + direction);
 }
 
 function hoverFromTarget(target) {
@@ -601,9 +698,11 @@ on(content, "pointerout", event => {
 });
 
 on(content, "pointerdown", event => {
-  if (event.pointerType === "mouse" || !event.isPrimary || isInteractive(event.target)) {
-    return;
-  }
+  if (
+    event.pointerType === "mouse" ||
+    !event.isPrimary ||
+    isInteractive(event.target)
+  ) return;
 
   state.gesture = {
     id: event.pointerId,
@@ -612,6 +711,7 @@ on(content, "pointerdown", event => {
     maxX: 0,
     maxY: 0
   };
+
   setTemporaryPause("holdPaused", true);
 });
 
@@ -619,8 +719,14 @@ on(window, "pointermove", event => {
   const gesture = state.gesture;
   if (!gesture || event.pointerId !== gesture.id) return;
 
-  gesture.maxX = Math.max(gesture.maxX, Math.abs(event.clientX - gesture.x));
-  gesture.maxY = Math.max(gesture.maxY, Math.abs(event.clientY - gesture.y));
+  gesture.maxX = Math.max(
+    gesture.maxX,
+    Math.abs(event.clientX - gesture.x)
+  );
+  gesture.maxY = Math.max(
+    gesture.maxY,
+    Math.abs(event.clientY - gesture.y)
+  );
 }, { passive: true });
 
 on(window, "pointerup", event => {
@@ -634,11 +740,17 @@ on(window, "pointerup", event => {
   const dx = event.clientX - gesture.x;
   const dy = event.clientY - gesture.y;
   const bounds = content.getBoundingClientRect();
-  const inside =
-    event.clientX >= bounds.left && event.clientX <= bounds.right &&
-    event.clientY >= bounds.top && event.clientY <= bounds.bottom;
 
-  if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+  const inside =
+    event.clientX >= bounds.left &&
+    event.clientX <= bounds.right &&
+    event.clientY >= bounds.top &&
+    event.clientY <= bounds.bottom;
+
+  if (
+    Math.abs(dx) >= 45 &&
+    Math.abs(dx) > Math.abs(dy) * 1.25
+  ) {
     goTo(state.index + (dx < 0 ? 1 : -1));
   } else if (
     inside &&
@@ -652,6 +764,7 @@ on(window, "pointerup", event => {
 
 on(window, "pointercancel", event => {
   if (!state.gesture || event.pointerId !== state.gesture.id) return;
+
   state.gesture = null;
   state.suppressClickUntil = performance.now() + 700;
   setTemporaryPause("holdPaused", false);
@@ -666,6 +779,7 @@ on(content, "click", event => {
 
   const selection = window.getSelection();
   if (selection && !selection.isCollapsed) return;
+
   navigateAt(event.clientX);
 });
 
@@ -675,7 +789,9 @@ on(pauseButton, "click", togglePlayback);
 
 on(document, "keydown", event => {
   if (
-    event.altKey || event.ctrlKey || event.metaKey ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
     isInteractive(event.target)
   ) return;
 
@@ -694,6 +810,7 @@ on(document, "visibilitychange", () => {
     state.gesture = null;
     setTemporaryPause("holdPaused", false);
     setTemporaryPause("hoverPaused", false);
+
     cancelAnimationFrame(state.frame);
     state.frame = 0;
   } else {
@@ -710,10 +827,15 @@ on(window, "blur", () => {
 
 on(reducedMotion, "change", event => {
   if (!event.matches) return;
+
   accountTime();
   state.manualPaused = true;
   state.videoWanted = false;
-  if (state.video) state.video.pause();
+
+  if (state.video) {
+    state.video.pause();
+  }
+
   syncControls();
 });
 
@@ -733,12 +855,16 @@ on(window, "pageshow", () => {
   startClock();
 });
 
-/* Static progress indicators: only slide changes enter the live region. */
 SLIDES.forEach((slide, index) => {
   const segment = element("span", "progress-segment");
-  segment.setAttribute("aria-label", `Slide ${index + 1}: ${slide.headline}`);
+  segment.setAttribute(
+    "aria-label",
+    `Slide ${index + 1}: ${slide.headline}`
+  );
+
   const fill = element("span", "progress-fill");
   fill.setAttribute("aria-hidden", "true");
+
   segment.append(fill);
   progress.append(segment);
 });
