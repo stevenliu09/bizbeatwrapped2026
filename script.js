@@ -38,7 +38,7 @@ const SLIDES = [
     headline: "Your RIS team went virtual.",
     statistic: "8 times",
     body: "Your RIS team moved the meetings from in-person to virtual 8 times this semester!",
-    punchline: "That’s… all your meetings. At least your team was very productive (probably)!",
+    punchline: "At least your team was very productive (probably)!",
     duration: 5
   },
   {
