@@ -912,3 +912,45 @@ video:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+/* Opening story */
+.slide-intro {
+  color: var(--navy);
+  background:
+    radial-gradient(ellipse at 100% 0%, #fff3b5 0, transparent 58%),
+    radial-gradient(ellipse at 0% 100%, #ffb1d8 0, transparent 55%),
+    linear-gradient(145deg, #ffda42 0%, #ffcb05 65%, #ffd365 100%);
+}
+
+.slide-intro::after {
+  width: 340px;
+  height: 340px;
+  right: -150px;
+  bottom: -120px;
+  border-width: 45px;
+  opacity: .08;
+}
+
+.slide-intro .headline {
+  max-width: 9ch;
+  margin-top: auto;
+  font-size: clamp(48px, 14vw, 66px);
+  font-weight: 950;
+  letter-spacing: -.065em;
+  line-height: .98;
+}
+
+.slide-intro .body-copy {
+  max-width: 17ch;
+  margin-top: 6px;
+  padding-left: 16px;
+  border-left: 5px solid var(--navy);
+  font-size: clamp(24px, 7vw, 31px);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+
+.slide-intro .disclaimer {
+  margin-top: auto;
+  background: #fff0ad;
+}
