@@ -57,7 +57,7 @@ const SLIDES = [
   {
     type: "video",
     headline: "Your top artist has a message for you!",
-    body: "A special message from BizBeat.",
+    body: "",
     video: "./assets/bizbeat-message.mp4",
     captions: "",
     captionLanguage: "en",
