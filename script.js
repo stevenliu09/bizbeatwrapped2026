@@ -14,7 +14,7 @@ const SLIDES = [
     headline: "BizBeat 2026 Wrapped",
     body: "Your Ross year in review!",
     disclaimer: "Just for fun — not your actual spending or activity.",
-    duration: 4
+    duration: 5
   },
   {
     type: "meetings",
@@ -23,7 +23,7 @@ const SLIDES = [
     statisticLabel: "minutes",
     body: "You spent 8,583 minutes in meetings that realistically...should have been texts!",
     disclaimer: "Just for fun — not your actual spending or activity.",
-    duration: 4
+    duration: 5
   },
   {
     type: "starbucks",
@@ -31,7 +31,7 @@ const SLIDES = [
     statistic: "$2,881",
     body: "This year, you spent $2,881 at the Ross Starbucks!",
     callout: "You’re in the top 0.3% of Ross Starbucks fans!",
-    duration: 4
+    duration: 5
   },
   {
     type: "ris",
@@ -39,7 +39,7 @@ const SLIDES = [
     statistic: "8 times",
     body: "Your RIS team moved the meetings from in-person to virtual 8 times this semester!",
     punchline: "That’s… all your meetings. At least your team was very productive (probably)!",
-    duration: 4
+    duration: 5
   },
   {
     type: "events",
@@ -52,7 +52,7 @@ const SLIDES = [
       "Wellness Therapy Dogs",
       "Parent’s Weekend"
     ],
-    duration: 6
+    duration: 5
   },
   {
     type: "video",
