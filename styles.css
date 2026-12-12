@@ -220,6 +220,7 @@ video:focus-visible {
   display: block;
   font-size: clamp(74px, 23vw, 108px);
   font-weight: 950;
+  letter-spacing: 0.05em; 
   line-height: .98;
   white-space: nowrap;
 }
@@ -408,7 +409,6 @@ video:focus-visible {
   border-radius: 22px;
   background: #00172e;
   box-shadow: 5px 5px 0 var(--maize);
-  margin: 2px 0 6px;
 }
 
 .video-frame video {
